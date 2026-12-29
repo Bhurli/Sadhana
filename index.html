@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly Sadhana Sheet</title>
+  <style>
+    :root {
+      --bg: #fdf6ec;
+      --card: #ffffff;
+      --accent: #d97706;
+      --accent-dark: #b45309;
+      --text: #292524;
+      --muted: #78716c;
+      --border: #d6d3d1;
+      --header-bg: #f5ebe0;
+      --total-bg: #fef3c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: var(--accent-dark);
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: var(--accent-dark);
+    }
+
+    button.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+
+    table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      text-align: center;
+      padding: 0;
+      height: 44px;
+    }
+
+    th {
+      background: var(--header-bg);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 8px 6px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    /* Sticky first column (blank name column) */
+    th.name-col, td.name-col {
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 3;
+      min-width: 160px;
+      width: 160px;
+    }
+
+    th.name-col {
+      background: var(--header-bg);
+      z-index: 4;
+    }
+
+    /* Sticky last column (Total) */
+    th.total-col, td.total-col {
+      position: sticky;
+      right: 0;
+      background: var(--total-bg);
+      font-weight: 800;
+      color: var(--accent-dark);
+      min-width: 95px;
+      width: 95px;
+      z-index: 3;
+      font-size: 1rem;
+    }
+
+    th.total-col {
+      z-index: 4;
+    }
+
+    input.name-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text);
+    }
+
+    input.name-input::placeholder {
+      color: #a8a29e;
+      font-weight: 400;
+    }
+
+    input.num-input {
+      width: 64px;
+      height: 100%;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-size: 0.95rem;
+      background: transparent;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input.name-input:focus,
+    input.num-input:focus {
+      background: #fff7ed;
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    /* Remove number input arrows */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    tfoot td {
+      background: #fafaf9;
+      font-weight: 700;
+      font-size: 0.88rem;
+      height: 40px;
+    }
+
+    tfoot td.grand-total {
+      background: #fde68a;
+      color: #92400e;
+      font-size: 1.05rem;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-bar">
+    <div class="title-group">
+      <h1>Monthly Sadhana Register</h1>
+      <p>Type daily numbers in each day column — totals update & save automatically.</p>
+    </div>
+
+    <div class="controls">
+      <input type="month" id="monthPicker" onchange="changeMonth()" />
+      <button class="primary" onclick="addRow()">+ Add Row</button>
+      <button onclick="exportCSV()">Export CSV</button>
+      <button class="danger" onclick="clearMonth()">Clear Month</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="sadhanaTable">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+      <tfoot id="tableFoot"></tfoot>
+    </table>
+  </div>
+
+  <p class="footer-note">
+    Tip: Scroll left/right across the 1–31 day columns. The first column (Name) and last column (Total) stay locked in place so you can always see them.
+  </p>
+</div>
+
+<script>
+  const STORAGE_KEY = 'monthly_sadhana_register_v1';
+  const monthPicker = document.getElementById('monthPicker');
+
+  // Default to current month (e.g., 2026-12)
+  const now = new Date();
+  const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  monthPicker.value = defaultMonth;
+
+  function loadAllData() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveAllData(allData) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+  }
+
+  function getDaysInMonth(monthStr) {
+    const [year, month] = monthStr.split('-').map(Number);
+    return new Date(year, month, 0).getDate(); // 28, 29, 30, or 31
+  }
+
+  function getMonthData(monthStr) {
+    const all = loadAllData();
+    if (!all[monthStr]) {
+      // First column left blank ready for you to type, with 3 starter rows
+      all[monthStr] = [
+        { name: '', days: {} },
+        { name: '', days: {} },
+        { name: '', days: {} }
+      ];
+      saveAllData(all);
+    }
+    return all[monthStr];
+  }
+
+  function updateCell(rowIndex, field, value) {
+    const monthStr = monthPicker.value;
+    const all = loadAllData();
+    const rows = all[monthStr] || getMonthData(monthStr);
+
+    if (field === 'name') {
+      rows[rowIndex].name = value;
+    } else {
+      const cleaned = value.trim();
+      if (cleaned === '') {
+        delete rows[rowIndex].days[field];
+      } else {
+        rows[rowIndex].days[field] = Number(cleaned) || 0;
+      }
+    }
+
+    all[monthStr] = rows;
+    saveAllData(all);
+    recalculateTotals();
+  }
+
+  function addRow() {
+    const monthStr = monthPicker.value;
+    const all = loadAllData();
+    const rows = all[monthStr] || getMonthData(monthStr);
+    rows.push({ name: '', days: {} });
+    all[monthStr] = rows;
+    saveAllData(all);
+    renderTable();
+  }
+
+  function clearMonth() {
+    const monthStr = monthPicker.value;
+    if (confirm(`Clear all entries for ${monthStr}?`)) {
+      const all = loadAllData();
+      all[monthStr] = [
+        { name: '', days: {} },
+        { name: '', days: {} },
+        { name: '', days: {} }
+      ];
+      saveAllData(all);
+      renderTable();
+    }
+  }
+
+  function changeMonth() {
+    renderTable();
+  }
+
+  function renderTable() {
+    const monthStr = monthPicker.value;
+    const daysCount = getDaysInMonth(monthStr);
+    const rows = getMonthData(monthStr);
+
+    // Header
+    const thead = document.getElementById('tableHead');
+    let headHTML = '<tr><th class="name-col"></th>';
+    for (let d = 1; d <= daysCount; d++) {
+      headHTML += `<th>${d}</th>`;
+    }
+    headHTML += '<th class="total-col">Total</th></tr>';
+    thead.innerHTML = headHTML;
+
+    // Body
+    const tbody = document.getElementById('tableBody');
+    let bodyHTML = '';
+    rows.forEach((row, rIdx) => {
+      bodyHTML += `<tr>`;
+      bodyHTML += `<td class="name-col">
+        <input class="name-input" type="text" placeholder="Type name..." value="${row.name.replace(/"/g, '&quot;')}"
+          oninput="updateCell(${rIdx}, 'name', this.value)" />
+      </td>`;
+
+      for (let d = 1; d <= daysCount; d++) {
+        const val = row.days[d] !== undefined ? row.days[d] : '';
+        bodyHTML += `<td>
+          <input class="num-input" type="number" min="0" value="${val}"
+            oninput="updateCell(${rIdx}, ${d}, this.value)" />
+        </td>`;
+      }
+
+      bodyHTML += `<td class="total-col" id="row-total-${rIdx}">0</td>`;
+      bodyHTML += `</tr>`;
+    });
+    tbody.innerHTML = bodyHTML;
+
+    // Footer (Daily Totals + Grand Total)
+    const tfoot = document.getElementById('tableFoot');
+    let footHTML = '<tr><td class="name-col" style="font-weight:700; color:#78716c;">Daily Total</td>';
+    for (let d = 1; d <= daysCount; d++) {
+      footHTML += `<td id="day-total-${d}">0</td>`;
+    }
+    footHTML += '<td class="total-col grand-total" id="grand-total">0</td></tr>';
+    tfoot.innerHTML = footHTML;
+
+    recalculateTotals();
+  }
+
+  function recalculateTotals() {
+    const monthStr = monthPicker.value;
+    const daysCount = getDaysInMonth(monthStr);
+    const rows = getMonthData(monthStr);
+
+    let grandTotal = 0;
+    const dayTotals = new Array(daysCount + 1).fill(0);
+
+    rows.forEach((row, rIdx) => {
+      let rowSum = 0;
+      for (let d = 1; d <= daysCount; d++) {
+        const v = Number(row.days[d]) || 0;
+        rowSum += v;
+        dayTotals[d] += v;
+      }
+      grandTotal += rowSum;
+      const cell = document.getElementById(`row-total-${rIdx}`);
+      if (cell) cell.textContent = rowSum;
+    });
+
+    for (let d = 1; d <= daysCount; d++) {
+      const dayCell = document.getElementById(`day-total-${d}`);
+      if (dayCell) dayCell.textContent = dayTotals[d] || '';
+    }
+
+    const grandCell = document.getElementById('grand-total');
+    if (grandCell) grandCell.textContent = grandTotal;
+  }
+
+  function exportCSV() {
+    const monthStr = monthPicker.value;
+    const daysCount = getDaysInMonth(monthStr);
+    const rows = getMonthData(monthStr);
+
+    const header = ['Name', ...Array.from({ length: daysCount }, (_, i) => i + 1), 'Total'];
+    const csvRows = [header.join(',')];
+
+    rows.forEach(row => {
+      let sum = 0;
+      const line = [`"${(row.name || '').replace(/"/g, '""')}"`];
+      for (let d = 1; d <= daysCount; d++) {
+        const v = row.days[d] !== undefined ? Number(row.days[d]) : '';
+        if (v !== '') sum += v;
+        line.push(v);
+      }
+      line.push(sum);
+      csvRows.push(line.join(','));
+    });
+
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sadhana_${monthStr}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  renderTable();
+</script>
+
+</body>
+</html>
