@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Monthly Sadhana Register</title>
+  <meta name="theme-color" content="#c46a00" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Monthly Sadhana Register","short_name":"Sadhana","start_url":"./index.html","display":"standalone","background_color":"#faf4e6","theme_color":"#c46a00"}' />
   <style>
     :root {
       --bg: #faf4e6;
@@ -442,6 +444,7 @@
     <div class="controls-row">
       <div class="btn-group">
         <button class="btn btn-primary" id="addRowBtn" type="button">+ Add Row</button>
+        <button class="btn btn-outline" id="removeRowBtn" type="button">- Remove Last Row</button>
         <button class="btn btn-outline" id="exportCsvBtn" type="button">Export CSV</button>
       </div>
       <div class="reminder-status" id="reminderStatusText" title="Tap to edit reminder">
@@ -486,7 +489,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "monthly_sadhana_register_v1";
+    const STORAGE_KEY = "sadhana_register_data_v1";
+    const LEGACY_STORAGE_KEY = "monthly_sadhana_register_v1";
     const REMINDER_KEY = "sadhana_reminder_settings_v1";
 
     const MONTH_NAMES = [
@@ -512,7 +516,8 @@
 
     function loadStore() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        const storedData = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        return JSON.parse(storedData) || {};
       } catch {
         return {};
       }
@@ -705,6 +710,22 @@
     document.getElementById("addRowBtn").addEventListener("click", () => {
       const rows = getMonthData(currentYear, currentMonth);
       rows.push({ name: "", days: {} });
+      saveStore();
+      renderTable();
+    });
+
+    document.getElementById("removeRowBtn").addEventListener("click", () => {
+      const rows = getMonthData(currentYear, currentMonth);
+      if (rows.length <= 1) {
+        alert("You need to keep at least 1 row.");
+        return;
+      }
+      const lastRow = rows[rows.length - 1];
+      const hasData = (lastRow.name && lastRow.name.trim() !== "") || Object.keys(lastRow.days || {}).length > 0;
+      if (hasData && !confirm(`Remove the last row "${lastRow.name || "Untitled"}" and its data?`)) {
+        return;
+      }
+      rows.pop();
       saveStore();
       renderTable();
     });
